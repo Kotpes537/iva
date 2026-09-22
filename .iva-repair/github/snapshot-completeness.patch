@@ -1,0 +1,39 @@
+--- sync-iva-config-snapshot.sh
++++ sync-iva-config-snapshot.sh
+@@ -103,6 +103,23 @@
+   package.json
+   package-lock.json
+ )
++# Preserve changed source and tests, never the runtime data or local backups.
++while IFS= read -r relative; do
++  case "$relative" in
++    agent/*.ts|agent/*.json|scripts/*.ts|scripts/*.mjs|services/*.py)
++      files+=("$relative") ;;
++  esac
++done < <(git -C "$ROOT" diff --name-only HEAD)
++files+=(
++  scripts/maintenance/patch-eve-tool-budget.mjs
++  scripts/tasks/overdue-tasks.mjs
++  scripts/memory/rollup.ts
++  scripts/memory/guarded-rollup.mjs
++  scripts/memory/telegram-sync-batches.ts
++  scripts/memory/telegram-sync-batches.test.ts
++  scripts/telegram-sync-config.ts
++  scripts/model-runtime-guard.test.ts
++  scripts/lib/hh-check-lib.test.ts
++  scripts/lib/hh-report-xlsx.test.ts
++  services/telegram-userbot/test_nullable_tools.py
++)
+ for relative in "${files[@]}"; do
+@@ -114,6 +131,8 @@
+ "$NODE" --version > "$REPO_DIR/metadata/node-version.txt"
+ readlink -f "$ROOT" > "$REPO_DIR/metadata/active-release.txt"
++git -C "$ROOT" rev-parse HEAD > "$REPO_DIR/metadata/active-source-commit.txt"
++cp /root/sync-iva-config-snapshot.sh "$REPO_DIR/custom/sync-iva-config-snapshot.sh"
+@@ -134,6 +153,10 @@
+ git -C "$REPO_DIR" add config custom metadata README.md
++if [[ "${IVA_SNAPSHOT_STAGE_ONLY:-0}" == "1" ]]; then
++  echo "iva-config-snapshot: staged for review; not committed or pushed"
++  exit 0
++fi
+ if git -C "$REPO_DIR" diff --cached --quiet; then

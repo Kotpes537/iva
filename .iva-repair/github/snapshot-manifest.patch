@@ -1,0 +1,8 @@
+--- sync-iva-config-snapshot.sh
++++ sync-iva-config-snapshot.sh
+@@ -1,1 +1,1 @@
+-for unit in /root/.config/systemd/user/iva-*.service /root/.config/systemd/user/iva-*.timer; do
++for unit in /root/.config/systemd/user/iva.service /root/.config/systemd/user/iva-*.service /root/.config/systemd/user/iva-*.timer; do
+@@ -2,1 +2,1 @@
+-(cd "$REPO_DIR" && find config custom metadata -type f -print0 | sort -z | xargs -0 sha256sum) > "$REPO_DIR/metadata/SHA256SUMS"
++(cd "$REPO_DIR" && find config custom metadata -type f ! -path metadata/SHA256SUMS -print0 | sort -z | xargs -0 sha256sum) > "$REPO_DIR/metadata/SHA256SUMS"

@@ -1,0 +1,36 @@
+diff --git a/scripts/cli/doctor.ts b/scripts/cli/doctor.ts
+index 1111111..2222222 100644
+--- a/scripts/cli/doctor.ts
++++ b/scripts/cli/doctor.ts
+@@ -638,11 +638,28 @@ export function createDoctorCommand(
+     }
+     let statuses: ReturnType<typeof listChatStatuses> = [];
+     let staleRunMs: number | null = null;
++    let previousRuntimeDataDir: string | undefined;
++    let runtimeDataDirOverridden = false;
+     try {
++      // run-status resolves its directory when the module is loaded. The CLI reads
++      // .env into its own object rather than process.env, so without this boundary
++      // a manual `iva doctor` inspects <release>/data while production writes to
++      // the canonical installation data directory.
++      if (!listStatusesOverride) {
++        previousRuntimeDataDir = process.env.ASSISTANT_DATA_DIR;
++        process.env.ASSISTANT_DATA_DIR = dataDirectory;
++        runtimeDataDirOverridden = true;
++      }
+       const runStatus = await import("../../agent/lib/run-status.ts");
+       statuses = (listStatusesOverride ?? runStatus.listChatStatuses)();
+       staleRunMs = runStatus.RUN_STALE_MS;
+     } catch {
+       // Authored tree или run-status каталог недоступны (CLI обязан грузиться
+       // и без них) — протухшие чаты в этой среде проверить нечем.
++    } finally {
++      if (runtimeDataDirOverridden) {
++        if (previousRuntimeDataDir === undefined) {
++          delete process.env.ASSISTANT_DATA_DIR;
++        } else {
++          process.env.ASSISTANT_DATA_DIR = previousRuntimeDataDir;
++        }
++      }
+     }
+     const checkedAt = now();

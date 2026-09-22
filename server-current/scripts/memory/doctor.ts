@@ -1,0 +1,214 @@
+// Memory doctor: mechanical vault maintenance (no LLM) + git commit&push.
+// Runs nightly via systemd timer (deploy/iva-memory-doctor.{service,timer}).
+//
+//   node --env-file=.env scripts/memory/doctor.ts
+//
+// Runs the vendored autograph scripts (graph.health / engine.decay / moc.generate /
+// dedup / link_cleanup) on the vault via `uv run`, then commits and pushes the vault repo.
+// Guards: no git-remote/credentials → alert admin on Telegram (gh auth login + git remote),
+// push is skipped. Health score drop → alert on Telegram. Plain Node orchestration.
+import { spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
+import { resolve } from "node:path";
+
+const VAULT = resolve(process.env.ASSISTANT_VAULT_DIR ?? "vault");
+const SCRIPTS = ".claude/skills/autograph/scripts"; // relative to vault
+const BOT = process.env.TELEGRAM_BOT_TOKEN;
+const CHAT = process.env.TELEGRAM_DIGEST_CHAT_ID; // admin chat
+const TZ = process.env.ASSISTANT_TIMEZONE ?? process.env.TZ ?? "UTC";
+const TELEGRAM_API_BASE = (process.env.TELEGRAM_BOT_API_URL || "https://api.telegram.org").replace(/\/$/, "");
+const GIT_BACKUP_MAX_BYTES = 95 * 1024 * 1024;
+
+if (!existsSync(VAULT)) {
+  console.error(`doctor: vault not found: ${VAULT}`);
+  process.exit(1);
+}
+
+function localDate(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+// Run a command in the vault directory. Does not throw — returns status/output.
+function run(cmd: string, args: string[], cwd = VAULT) {
+  const r = spawnSync(cmd, args, { cwd, encoding: "utf8" });
+  const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim();
+  if (out) console.log(`$ ${cmd} ${args.join(" ")}\n${out}`);
+  return { status: r.status ?? (r.error ? 1 : 0), stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
+}
+
+async function telegram(text: string): Promise<void> {
+  if (!BOT || !CHAT) {
+    console.error("doctor: no TELEGRAM_BOT_TOKEN/TELEGRAM_DIGEST_CHAT_ID — alert not sent:", text);
+    return;
+  }
+  const res = await fetch(`${TELEGRAM_API_BASE}/bot${BOT}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: CHAT, text }),
+  });
+  if (!res.ok) console.error("doctor: Telegram sendMessage failed:", res.status, await res.text());
+}
+
+// Health score is read from the history that graph.py health appends after each run.
+function readHealthHistory(): Array<{ date?: string; health_score?: number }> {
+  const p = resolve(VAULT, ".graph/health-history.json");
+  if (!existsSync(p)) return [];
+  try {
+    const data = JSON.parse(readFileSync(p, "utf8"));
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+const today = localDate();
+console.log(`=== doctor memory for ${today} (vault: ${VAULT}) ===`);
+
+// ── 1. Mechanical maintenance (autograph, no LLM) ──
+// Do NOT ignore failures: otherwise doctor would commit/push and exit 0 even though health/
+// decay/moc did not run (no uv/Python, vault not initialized, etc.).
+const failures: string[] = [];
+function maint(label: string, args: string[]): void {
+  const r = run("uv", ["run", ...args]);
+  if (r.status !== 0) failures.push(label);
+}
+// enforce — strict-typing backstop: coerce type aliases, fix invalid status, backfill
+// system fields. Runs FIRST (before graph) so the graph is built on canonical frontmatter.
+// This is the deterministic guarantee that cards written outside write_card stay in-schema.
+maint("enforce", [`${SCRIPTS}/enforce.py`, ".", `${SCRIPTS.replace("/scripts", "")}/schema.json`, "--apply"]);
+// graph.health rebuilds the graph and writes health-history.json (for drop detection).
+maint("graph.health", [`${SCRIPTS}/graph.py`, "health", "."]);
+// engine.decay updates card relevance/tiers.
+maint("engine.decay", [`${SCRIPTS}/engine.py`, "decay", "."]);
+// moc.generate rebuilds the MOC indexes.
+maint("moc.generate", [`${SCRIPTS}/moc.py`, "generate", "."]);
+// supersede — deterministic contradiction scan (dry-run): reports same-entity cards with
+// conflicting fields to .graph/supersede-candidates.json; the nightly LLM rollup resolves them.
+maint("supersede", [`${SCRIPTS}/supersede.py`, "."]);
+// dedup and link_cleanup — dry-run only (autograph policy: never apply automatically).
+maint("dedup", [`${SCRIPTS}/dedup.py`, ".", "--dry-run"]);
+maint("link_cleanup", [`${SCRIPTS}/link_cleanup.py`, "."]);
+
+// Плагин: пересобрать сайдкар эмбеддингов для hybrid-поиска (только если включён). Запускаем
+// из корня проекта (cwd), а не из VAULT — скрипт лежит в scripts/, ключ читается из .env.
+if (process.env.MEMORY_SEARCH_MODE === "hybrid") {
+  const r = run("node", ["--env-file=.env", "scripts/memory/embed-index.ts"], process.cwd());
+  if (r.status !== 0) failures.push("embed-index");
+}
+
+if (failures.length) {
+  await telegram(
+    `doctor: vault maintenance partially failed (${failures.join(", ")}) for ${today}. ` +
+      `Check that the server has uv/Python and the vault is initialized (schema.json + cards).`,
+  );
+}
+
+// ── 1b. CORE guard: the memory core must stay small (always-on floor stays flat) ──
+// 20-core.ts truncates on the fly, but a bloated CORE.md signals the nightly rollup did not shrink the core.
+const CORE_CAP = 1200;
+const corePath = resolve(VAULT, "CORE.md");
+if (existsSync(corePath)) {
+  const coreLen = readFileSync(corePath, "utf8").length;
+  if (coreLen > CORE_CAP) {
+    await telegram(
+      `CORE.md is bloated: ${coreLen}/${CORE_CAP} chars (${today}). ` +
+        `The nightly rollup should shrink the core per .claude/rules/core-format.md.`,
+    );
+  }
+}
+
+// ── 2. Detect health score drop ──
+const history = readHealthHistory();
+if (history.length >= 2) {
+  const cur = history[history.length - 1]?.health_score;
+  const prev = history[history.length - 2]?.health_score;
+  if (typeof cur === "number" && typeof prev === "number" && cur < prev) {
+    await telegram(`Vault health dropped: ${prev} → ${cur}/100 (${today}). Check vault/.graph/report.md.`);
+  }
+}
+
+// ── 3. Git commit & push ──
+// Auto-provision a private backup remote via the already-authorized gh CLI instead of
+// nagging nightly: only alert when gh itself can't help (not installed / not logged in).
+function ensureRemote(): string {
+  const existing = run("git", ["remote", "get-url", "origin"]);
+  if (existing.status === 0 && existing.stdout.trim()) return existing.stdout.trim();
+
+  if (run("gh", ["auth", "status"]).status !== 0) return ""; // gh missing or not authed
+  run("gh", ["auth", "setup-git"]); // make https push use gh credentials
+
+  // Create the private repo and wire origin in one shot.
+  const create = run("gh", ["repo", "create", "iva-vault", "--private", "--source", VAULT, "--remote", "origin", "--push"]);
+  if (create.status === 0) {
+    console.log("doctor: created private backup repo iva-vault and attached origin");
+    return run("git", ["remote", "get-url", "origin"]).stdout.trim();
+  }
+
+  // Repo probably already exists — just point origin at <user>/iva-vault.
+  const login = run("gh", ["api", "user", "--jq", ".login"]).stdout.trim();
+  if (!login) return "";
+  const url = `https://github.com/${login}/iva-vault.git`;
+  run("git", ["remote", "add", "origin", url]);
+  return run("git", ["remote", "get-url", "origin"]).stdout.trim();
+}
+
+function excludeOversizedFilesFromBackup(): string[] {
+  const tracked = run("git", ["ls-files", "-z"]).stdout.split("\0").filter(Boolean);
+  const untracked = run("git", ["ls-files", "--others", "--exclude-standard", "-z"]).stdout.split("\0").filter(Boolean);
+  const oversized = [...new Set([...tracked, ...untracked])].filter((relative) => {
+    try {
+      return statSync(resolve(VAULT, relative)).size > GIT_BACKUP_MAX_BYTES;
+    } catch {
+      return false;
+    }
+  });
+
+  if (!oversized.length) return [];
+
+  const excludedPath = resolve(VAULT, ".git", "info", "exclude");
+  const excluded = existsSync(excludedPath) ? readFileSync(excludedPath, "utf8") : "";
+  for (const relative of oversized) {
+    if (tracked.includes(relative)) run("git", ["update-index", "--skip-worktree", "--", relative]);
+    if (!excluded.split("\n").includes(relative)) appendFileSync(excludedPath, `${relative}\n`);
+  }
+
+  return oversized;
+}
+
+const remoteUrl = ensureRemote();
+if (!remoteUrl) {
+  await telegram(
+    "vault has no git remote and gh is not authenticated — memory is not being backed up. " +
+      "On the server run `gh auth login` (with repo scope); the nightly doctor will then create " +
+      "a private iva-vault repo and back up automatically.",
+  );
+  console.error("doctor: no remote and gh unavailable — push skipped");
+  process.exit(failures.length ? 1 : 0);
+}
+
+const oversized = excludeOversizedFilesFromBackup();
+if (oversized.length) {
+  const names = oversized.map((file) => `\`${file}\``).join(", ");
+  await telegram(`vault: ${names} is over 95 MB and remains local; it was excluded from the GitHub backup.`);
+}
+
+run("git", ["add", "-A"]);
+// commit may return non-zero if there is nothing to commit — that is normal.
+run("git", ["commit", "-m", `chore: memory ${today}`]);
+const push = run("git", ["push"]);
+if (push.status !== 0) {
+  await telegram(
+    "vault: git push failed (no credentials?). On the server run `gh auth login` " +
+      `and verify remote access (cd ${VAULT} && git push).`,
+  );
+  console.error("doctor: git push failed");
+  process.exit(1);
+}
+
+console.log("=== doctor: done, vault committed and pushed ===");
+process.exit(failures.length ? 1 : 0);

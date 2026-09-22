@@ -1,0 +1,11 @@
+[Unit]
+Description=Iva vacancy digest twice daily
+
+[Timer]
+OnCalendar=*-*-* 09:10:00 Europe/Minsk
+OnCalendar=*-*-* 17:10:00 Europe/Minsk
+Persistent=true
+Unit=iva-hh-monitor.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,712 @@
+
+
+===== HOST =====
+2026-09-02T17:10:08+03:00
+ 17:10:08 up 40 days, 20:25,  3 users,  load average: 0.04, 0.05, 0.18
+Linux full-white.ptr.network 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+
+
+===== MEMORY =====
+               total        used        free      shared  buff/cache   available
+Mem:           1.9Gi       723Mi       543Mi       3.1Mi       928Mi       1.2Gi
+Swap:          2.0Gi       422Mi       1.6Gi
+--- swap ---
+NAME      TYPE SIZE   USED PRIO
+/swapfile file   2G 422.4M   -2
+
+
+===== DISK =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda2        30G   22G  7.6G  74% /
+
+
+===== OOM / FATAL ZA 3 SUTOK =====
+--- user units ---
+Sep 01 14:06:38 full-white.ptr.network sshd[1459657]: Invalid user zoom from 103.43.191.43 port 41804
+Sep 01 14:06:40 full-white.ptr.network sshd[1459657]: Failed password for invalid user zoom from 103.43.191.43 port 41804 ssh2
+Sep 01 14:06:42 full-white.ptr.network sshd[1459657]: Disconnected from invalid user zoom 103.43.191.43 port 41804 [preauth]
+Sep 02 14:13:34 full-white.ptr.network env[1480396]: 2026-09-02T11:13:34.346Z getUpdates network: The operation was aborted due to timeout
+Sep 02 16:01:05 full-white.ptr.network node[1496676]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:01:05 full-white.ptr.network node[1496676]:  1: 0x74eae8 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:01:06 full-white.ptr.network node[1496676]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:01:06 full-white.ptr.network node[1496676]:  1: 0x74eae8 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:24:38 full-white.ptr.network env[1497172]: 2026-09-02T13:24:38.760Z stale run reset failed for 193409109:: The operation was aborted due to timeout
+Sep 02 16:25:17 full-white.ptr.network node[1497164]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  1: 0x74eae8 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  1: 0x74eae8 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/root/.nvm/versions/node/v24.18.0/bin/node]
+
+
+===== SERVICES =====
+● iva.service - Iva
+     Loaded: loaded (/root/.config/systemd/user/iva.service; enabled; preset: enabled)
+    Drop-In: /root/.config/systemd/user/iva.service.d
+             └─10-stability.conf, loopback.conf
+     Active: active (running) since Wed 2026-09-02 16:43:38 MSK; 26min ago
+   Main PID: 1499768 (MainThread)
+      Tasks: 24 (limit: 2276)
+     Memory: 524.1M (high: 700.0M max: 950.0M available: 175.8M peak: 700.5M swap: 286.9M swap peak: 371.9M)
+        CPU: 2min 2.983s
+     CGroup: /user.slice/user-0.slice/user@0.service/app.slice/iva.service
+             ├─1499768 /root/.nvm/versions/node/v24.18.0/bin/node /root/iva/current/node_modules/eve/bin/eve.js start --host 127.0.0.1
+             └─1499787 /root/.nvm/versions/node/v24.18.0/bin/node /root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/index.mjs
+
+Sep 02 16:43:38 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:43:41 full-white.ptr.network node[1499768]: eve: initializing 1 sandbox template...
+Sep 02 16:43:41 full-white.ptr.network node[1499768]: eve: initialized 1 sandbox template (1 reused, 0 built).
+Sep 02 16:43:42 full-white.ptr.network node[1499768]: 2026-09-02T13:43:42.821Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:43:42 full-white.ptr.network node[1499768]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:43:43 full-white.ptr.network node[1499768]: [START] server listening at http://127.0.0.1:8723/
+Sep 02 16:46:04 full-white.ptr.network node[1499768]: [security] inbound flagged: clean lookalikes=9
+
+● iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)
+     Loaded: loaded (/root/.config/systemd/user/iva-telegram-poll.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-09-02 16:43:46 MSK; 26min ago
+    Process: 1499802 ExecStartPost=/usr/bin/systemctl --user enable --now iva-update-check.timer (code=exited, status=0/SUCCESS)
+   Main PID: 1499801 (MainThread)
+      Tasks: 19 (limit: 2276)
+     Memory: 76.3M (peak: 95.1M)
+        CPU: 2.724s
+     CGroup: /user.slice/user-0.slice/user@0.service/app.slice/iva-telegram-poll.service
+             ├─1499801 /root/.nvm/versions/node/v24.18.0/bin/node --env-file=.env scripts/telegram-poll.mjs
+             ├─1499831 /usr/bin/flock -w 5 /tmp/iva-telegram-poll-0/telegram-poll.lock /root/.nvm/versions/node/v24.18.0/bin/node --input-type=module -e "process.stdout.write(\"IVA_TELEGRAM_LOCKED\\n\");process.stdin.resume();process.stdin.on('end',()=>process.exit(0));process.stdin.on('error',()=>process.exit(0));" iva-telegram-poll-holder-v2=eyJzY2hlbWEiOiJpdmEtdGVsZWdyYW0tcG9sbC1ob2xkZXIvdjIiLCJyZXNvdXJjZSI6InRlbGVncmFtOjAiLCJwaWQiOjE0OTk4MDEsInByb2Nlc3NTdGFydCI6IldlZCBTZXAgMiAxNjo0Mzo0NSAyMDI2Iiwibm9uY2UiOiI4Y2I4MTU4ZDhjYmU0YWM3OGQzYjg5MGNiZTgyZWVmOCJ9
+             └─1499832 /root/.nvm/versions/node/v24.18.0/bin/node --input-type=module -e "process.stdout.write(\"IVA_TELEGRAM_LOCKED\\n\");process.stdin.resume();process.stdin.on('end',()=>process.exit(0));process.stdin.on('error',()=>process.exit(0));" iva-telegram-poll-holder-v2=eyJzY2hlbWEiOiJpdmEtdGVsZWdyYW0tcG9sbC1ob2xkZXIvdjIiLCJyZXNvdXJjZSI6InRlbGVncmFtOjAiLCJwaWQiOjE0OTk4MDEsInByb2Nlc3NTdGFydCI6IldlZCBTZXAgMiAxNjo0Mzo0NSAyMDI2Iiwibm9uY2UiOiI4Y2I4MTU4ZDhjYmU0YWM3OGQzYjg5MGNiZTgyZWVmOCJ9
+
+Sep 02 16:43:46 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:43:46 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:43:47 full-white.ptr.network env[1499801]: 2026-09-02T13:43:47.612Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 16:43:47 full-white.ptr.network env[1499801]: 2026-09-02T13:43:47.714Z deleteWebhook: ok (drop_pending=false)
+Sep 02 16:43:47 full-white.ptr.network env[1499801]: 2026-09-02T13:43:47.813Z starting offset: 235841571
+Sep 02 16:54:05 full-white.ptr.network env[1499801]: 2026-09-02T13:54:05.922Z turn timeout reaped for 193409109: after 482s
+Sep 02 16:54:07 full-white.ptr.network env[1499801]: 2026-09-02T13:54:07.137Z reset for chat 193409109: -> reset (wrun_01M1H5X90BWH81EFQ4TFJ9D366)
+
+● iva-telegram-userbot.service - Iva Telegram userbot MCP proxy (Telethon session owner)
+     Loaded: loaded (/root/.config/systemd/user/iva-telegram-userbot.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-09-01 14:13:02 MSK; 1 day 2h ago
+   Main PID: 1461688 (python)
+      Tasks: 1 (limit: 2276)
+     Memory: 109.8M (peak: 110.0M swap: 64.8M swap peak: 68.9M)
+        CPU: 7min 15.013s
+     CGroup: /user.slice/user-0.slice/user@0.service/app.slice/iva-telegram-userbot.service
+             └─1461688 /root/iva/current/services/telegram-userbot/.venv/bin/python serve.py
+
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              e97107c175e546b0ac86
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              183cb1c7234f
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              ListToolsRequest
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              CallToolRequest
+Sep 02 16:50:25 full-white.ptr.network env[1461688]: [09/02/26 16:50:25] INFO     Got difference for channel           updates.py:474
+Sep 02 16:50:25 full-white.ptr.network env[1461688]:                              1394050290 updates
+
+
+===== RESTART HISTORY =====
+Sep 02 15:55:14 full-white.ptr.network systemd[764]: iva.service: Consumed 6.214s CPU time, 414.4M memory peak, 0B memory swap peak.
+Sep 02 15:55:14 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 15:55:18 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 15:55:18 full-white.ptr.network systemd[764]: iva.service: Consumed 1.720s CPU time.
+Sep 02 15:55:18 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 15:55:33 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 15:55:33 full-white.ptr.network systemd[764]: iva.service: Consumed 5.213s CPU time, 403.2M memory peak, 0B memory swap peak.
+Sep 02 15:55:33 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 15:56:09 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 15:56:09 full-white.ptr.network systemd[764]: iva.service: Consumed 4.774s CPU time, 389.1M memory peak, 0B memory swap peak.
+Sep 02 15:56:09 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:01:05 full-white.ptr.network node[1496676]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:01:06 full-white.ptr.network node[1496676]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:01:06 full-white.ptr.network systemd[764]: iva.service: Main process exited, code=exited, status=1/FAILURE
+Sep 02 16:01:06 full-white.ptr.network systemd[764]: iva.service: Failed with result 'exit-code'.
+Sep 02 16:01:06 full-white.ptr.network systemd[764]: iva.service: Consumed 1min 36.092s CPU time, 665.9M memory peak, 0B memory swap peak.
+Sep 02 16:01:16 full-white.ptr.network systemd[764]: iva.service: Scheduled restart job, restart counter is at 1.
+Sep 02 16:01:16 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:03:24 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:03:24 full-white.ptr.network systemd[764]: iva.service: Consumed 40.743s CPU time.
+Sep 02 16:03:24 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: iva.service: Consumed 29.776s CPU time.
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:25:17 full-white.ptr.network node[1497164]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:25:18 full-white.ptr.network systemd[764]: iva.service: Main process exited, code=exited, status=1/FAILURE
+Sep 02 16:25:18 full-white.ptr.network systemd[764]: iva.service: Failed with result 'exit-code'.
+Sep 02 16:25:18 full-white.ptr.network systemd[764]: iva.service: Consumed 3min 55.341s CPU time, 392.8M memory peak, 0B memory swap peak.
+Sep 02 16:25:28 full-white.ptr.network systemd[764]: iva.service: Scheduled restart job, restart counter is at 1.
+Sep 02 16:25:28 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: iva.service: Consumed 23.129s CPU time, 498.3M memory peak, 0B memory swap peak.
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:35:27 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:35:27 full-white.ptr.network systemd[764]: iva.service: Consumed 4.948s CPU time, 9.5M memory peak, 0B memory swap peak.
+Sep 02 16:35:27 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:43:38 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:43:38 full-white.ptr.network systemd[764]: iva.service: Consumed 6.326s CPU time, 408.9M memory peak, 0B memory swap peak.
+Sep 02 16:43:38 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+
+
+===== TIMERS =====
+NEXT                            LEFT LAST                           PASSED UNIT                           ACTIVATES
+Wed 2026-09-02 20:57:53 MSK 3h 47min Tue 2026-09-01 20:57:53 MSK   20h ago launchpadlib-cache-clean.timer launchpadlib-cache-clean.service
+Thu 2026-09-03 02:00:00 MSK       8h Wed 2026-09-02 02:00:23 MSK   15h ago iva-telegram-sync.timer        iva-telegram-sync.service
+Thu 2026-09-03 04:19:37 MSK      11h -                                   - iva-memory-rollup.timer        iva-memory-rollup.service
+Thu 2026-09-03 05:00:00 MSK      11h Wed 2026-09-02 05:00:23 MSK   12h ago iva-brain.timer                iva-brain.service
+Thu 2026-09-03 05:45:00 MSK      12h Wed 2026-09-02 05:45:23 MSK   11h ago iva-config-snapshot.timer      iva-config-snapshot.service
+Thu 2026-09-03 08:30:00 MSK      15h Wed 2026-09-02 08:30:23 MSK    8h ago iva-morning-digest.timer       iva-morning-digest.service
+Thu 2026-09-03 08:35:00 MSK      15h Wed 2026-09-02 08:35:23 MSK    8h ago iva-overdue-tasks.timer        iva-overdue-tasks.service
+Thu 2026-09-03 10:00:00 MSK      16h Wed 2026-09-02 10:00:23 MSK    7h ago iva-update-check.timer         iva-update-check.service
+-                                  - Wed 2026-09-02 17:10:11 MSK 684ms ago iva-hh-monitor.timer           iva-hh-monitor.service
+
+9 timers listed.
+
+
+===== GIT: chto realno zadeployeno =====
+main
+467e020ac1a5ef2f6c210814d55243d632975a5d
+## main...origin/main [behind 59]
+ M agent/lib/model-provider.ts
+ M agent/provider.ts
+ M package-lock.json
+ M package.json
+ M scripts/daily-digest.ts
+ M scripts/lib/model-catalog.ts
+?? .hh-monitor.lock
+?? .model-runtime.lock
+?? .telegram-poll.lock
+?? .telegram-sync.lock
+?? CORE.md
+?? agent/agent.ts.bak.native-gemini.20260812-220422
+?? agent/provider.ts.bak-pre-kimi
+?? agent/provider.ts.bak-temperature-20260821
+?? agent/provider.ts.bak.deepseek.20260809-210404
+?? agent/provider.ts.bak.native-gemini.20260812-220422
+?? agent/provider.ts.bak.stream-20260821
+?? agent/tools/read_file.ts.bak-20260821
+?? agent/tools/write_card.ts.bak-20260821
+?? agent/vision.ts.bak.native-gemini.20260812-220422
+?? current
+?? deploy/iva-memory-rollup.service
+?? deploy/iva-memory-rollup.timer
+?? repo/
+?? scripts/evening-check.ts
+?? scripts/hh-check.ts
+?? scripts/lib/hh-check-lib.test.ts
+?? scripts/lib/hh-check-lib.ts
+?? scripts/lib/hh-report-xlsx.test.ts
+--- posledniye 10 kommitov ---
+467e020 chore: bump version to 0.3.34
+86b5bde docs: write the 0.3.34 release notes
+3a06f5e vision: the chat model looks at the picture itself when it can
+f5e6631 Merge pull request #209 from smixs/iva/fix-rollup-stale-cursor
+c777400 Merge pull request #208 from smixs/iva/fix-mcp-only-plugin-trust
+39d9e5d Merge pull request #207 from smixs/iva/fix-write-card-empty-history
+1bf5a3b rollup: validate cursor ownership and centralize pre-send drain
+702fab6 plugin: verify generated artifacts after trust rebuild
+c2de99f test: cover every trim whitespace character
+d43b374 rollup: drain the parked stream with for-await and AbortSignal only
+--- izmeneniya za 3 sutok ---
+
+
+===== NEKOMMICHENNYE IZMENENIYA =====
+ agent/lib/model-provider.ts  |   8 +
+ agent/provider.ts            |  84 ++++-
+ package-lock.json            | 843 ++++++++++++++++++++++++++++++++++++++++++-
+ package.json                 |   1 +
+ scripts/daily-digest.ts      | 104 +++++-
+ scripts/lib/model-catalog.ts |  11 +
+ 6 files changed, 1034 insertions(+), 17 deletions(-)
+
+
+===== RUNTIME DIRS =====
+92M	.eve
+300M	data
+145M	vault
+--- .eve detalno ---
+28K	.eve/agent-summary.json
+4.2M	.eve/sandbox-cache
+--- svezhiye fajly v .workflow-data ---
+
+
+===== PROCESSES =====
+    PID    PPID     ELAPSED   RSS %CPU CMD
+1499787 1499768       26:31 192900 3.3 /root/.nvm/versions/node/v24.18.0/bin/node /root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/index.mjs
+1499801     764       26:27 131420 0.1 /root/.nvm/versions/node/v24.18.0/bin/node --env-file=.env scripts/telegram-poll.mjs
+1461688     764  1-02:57:10 116988 0.4 /root/iva/current/services/telegram-userbot/.venv/bin/python serve.py
+1500317 1500316       00:01 88892 24.8 /root/.nvm/versions/node/v24.18.0/bin/node --env-file=.env scripts/hh-check.ts
+1499768     764       26:35 73272  0.2 /root/.nvm/versions/node/v24.18.0/bin/node /root/iva/current/node_modules/eve/bin/eve.js start --host 127.0.0.1
+1499832 1499831       26:25 44276  0.0 /root/.nvm/versions/node/v24.18.0/bin/node --input-type=module -e process.stdout.write("IVA_TELEGRAM_LOCKED\n");process.stdin.resume();process.stdin.on('end',()=>process.exit(0));process.stdin.on('error',()=>process.exit(0)); iva-telegram-poll-holder-v2=eyJzY2hlbWEiOiJpdmEtdGVsZWdyYW0tcG9sbC1ob2xkZXIvdjIiLCJyZXNvdXJjZSI6InRlbGVncmFtOjAiLCJwaWQiOjE0OTk4MDEsInByb2Nlc3NTdGFydCI6IldlZCBTZXAgMiAxNjo0Mzo0NSAyMDI2Iiwibm9uY2UiOiI4Y2I4MTU4ZDhjYmU0YWM3OGQzYjg5MGNiZTgyZWVmOCJ9
+    339       1 40-20:25:36 27136  0.0 /sbin/multipathd -d -s
+    290       1 40-20:25:37 21532  0.0 /usr/lib/systemd/systemd-journald
+  34690       1 39-19:57:13 17308  0.0 /usr/libexec/fwupd/fwupd
+    830     764 40-20:25:29 16120  0.9 /usr/local/bin/telegram-bot-api --api-id=37620325 --api-hash=e95de0ead99e089b8463afcfd502c77c --local --http-port=8081 --dir=/root/iva/data/telegram-bot-api --temp-dir=/root/iva/data/telegram-bot-api/tmp
+1500240    1153       00:06  8072  0.0 sshd: root@notty
+      1       0 40-20:25:43  7568  0.0 /sbin/init
+    764       1 40-20:25:30  7228  0.0 /usr/lib/systemd/systemd --user
+    658       1 40-20:25:31  5760  0.0 /usr/libexec/udisks2/udisksd
+--- max-old-space-size / NODE_OPTIONS ---
+/root/.config/systemd/user/iva-evening-check.service:12:MemoryMax=512M
+/root/.config/systemd/user/iva-hh-monitor.service:12:MemoryMax=256M
+/root/.config/systemd/user/iva-memory-rollup.service:12:Environment=NODE_OPTIONS=--max-old-space-size=384
+/root/.config/systemd/user/iva-memory-rollup.service:15:MemoryHigh=380M
+/root/.config/systemd/user/iva-memory-rollup.service:16:MemoryMax=520M
+/root/.config/systemd/user/iva-morning-digest.service:12:MemoryMax=512M
+/root/.config/systemd/user/iva-overdue-tasks.service:12:MemoryMax=128M
+/root/.config/systemd/user/iva-reminders.service:14:MemoryMax=128M
+/root/.config/systemd/user/iva-telegram-sync.service:13:MemoryMax=512M
+/root/.config/systemd/user/telegram-bot-api.service:14:MemoryHigh=384M
+/root/.config/systemd/user/telegram-bot-api.service:15:MemoryMax=512M
+/root/.config/systemd/user/iva.service.d/10-stability.conf:2:MemoryHigh=700M
+/root/.config/systemd/user/iva.service.d/10-stability.conf:3:MemoryMax=950M
+
+
+===== ENV (znacheniya klyuchej ne pokazyvayem) =====
+MODEL_PROVIDER=codex
+OLLAMA_MODEL=mistral-large-3:675b
+OLLAMA_CONTEXT_WINDOW=131072
+CODEX_MODEL=gpt-5.6-luna
+CODEX_CONTEXT_WINDOW=32768
+IVA_PORT=8723
+TELEGRAM_IMAGE_MODE=describe
+VISION_MODEL=minimax-m3
+TELEGRAM_EXPOSED_TOOLS=read-only
+WORKFLOW_TARGET_WORLD=@workflow/world-postgres
+WORKFLOW_POSTGRES_URL=postgres://iva_workflow:bd31aa2e327d58dcb15bd9cc40bf02d088a5809cc8b4aae4@127.0.0.1:5432/iva_workflow
+WORKFLOW_POSTGRES_WORKER_CONCURRENCY=1
+WORKFLOW_POSTGRES_MAX_POOL_SIZE=2
+DEEPSEEK_MODEL=deepseek-v4-flash
+DEEPSEEK_CONTEXT_WINDOW=131072
+GEMINI_MODEL=models/gemini-3.5-flash
+GEMINI_CONTEXT_WINDOW=1048576
+KIMI_CONTEXT_WINDOW=262144
+--- .env menyalsya ---
+2026-09-01 20:32:20.841574099 +0300 .env
+
+
+===== POSTGRES QUEUE =====
+--- razmer bazy ---
+ pg_size_pretty 
+----------------
+ 8791 kB
+(1 row)
+
+
+
+===== IVA DOCTOR =====
+timeout: failed to run command ‘iva’: No such file or directory
+
+
+===== IVA STATUS =====
+timeout: failed to run command ‘iva’: No such file or directory
+
+
+===== LOG iva.service (200) =====
+Sep 02 16:01:16 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:01:19 full-white.ptr.network node[1496861]: eve: initializing 1 sandbox template...
+Sep 02 16:01:19 full-white.ptr.network node[1496861]: eve: initialized 1 sandbox template (1 reused, 0 built).
+Sep 02 16:01:21 full-white.ptr.network node[1496861]: [world-local] Re-enqueued 2 active run(s) on startup
+Sep 02 16:01:21 full-white.ptr.network node[1496861]: 2026-09-02T13:01:21.586Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:01:21 full-white.ptr.network node[1496861]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:01:21 full-white.ptr.network node[1496861]: [START] server listening at http://127.0.0.1:8723/
+Sep 02 16:03:24 full-white.ptr.network systemd[764]: Stopping iva.service - Iva...
+Sep 02 16:03:24 full-white.ptr.network node[1496861]: [102B blob data]
+Sep 02 16:03:24 full-white.ptr.network node[1496861]: 
+Sep 02 16:03:24 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:03:24 full-white.ptr.network systemd[764]: iva.service: Consumed 40.743s CPU time.
+Sep 02 16:03:24 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:03:28 full-white.ptr.network node[1496907]: eve: initializing 1 sandbox template...
+Sep 02 16:03:28 full-white.ptr.network node[1496907]: eve: initialized 1 sandbox template (1 reused, 0 built).
+Sep 02 16:03:29 full-white.ptr.network node[1496907]: 2026-09-02T13:03:29.555Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:03:29 full-white.ptr.network node[1496907]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:03:29 full-white.ptr.network node[1496907]: [START] server listening at http://127.0.0.1:8723/
+Sep 02 16:03:41 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=2
+Sep 02 16:03:45 full-white.ptr.network node[1496907]: {"event":"telegram_turn_latency","ingressToStatusMs":146,"ingressToTurnMs":1166,"ingressToFirstOutputMs":3460,"ingressToDeliveryMs":3754}
+Sep 02 16:03:53 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=13
+Sep 02 16:04:36 full-white.ptr.network node[1496907]: {"event":"telegram_turn_latency","ingressToStatusMs":107,"ingressToTurnMs":623,"ingressToFirstOutputMs":41987,"ingressToDeliveryMs":43297}
+Sep 02 16:05:10 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:05:31 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:05:32 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:05:52 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:05:54 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:06:15 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:06:45 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:07:05 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:07:07 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:07:27 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:07:30 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:07:50 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:08:20 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:08:41 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:08:42 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:09:02 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:09:04 full-white.ptr.network node[1496907]: [security] inbound flagged: clean lookalikes=3
+Sep 02 16:09:25 full-white.ptr.network node[1496907]: [telegram] accepted update 235841562 did not start a turn within 20000ms
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: Stopping iva.service - Iva...
+Sep 02 16:09:54 full-white.ptr.network node[1496907]: [102B blob data]
+Sep 02 16:09:54 full-white.ptr.network node[1496907]: 
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: iva.service: Consumed 29.776s CPU time.
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:10:00 full-white.ptr.network node[1497164]: eve: initializing 1 sandbox template...
+Sep 02 16:10:00 full-white.ptr.network node[1497164]: eve: initialized 1 sandbox template (1 reused, 0 built).
+Sep 02 16:10:01 full-white.ptr.network node[1497164]: 2026-09-02T13:10:01.444Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:10:01 full-white.ptr.network node[1497164]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:10:01 full-white.ptr.network node[1497164]: [START] server listening at http://127.0.0.1:8723/
+Sep 02 16:11:25 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=2
+Sep 02 16:11:42 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":162,"ingressToTurnMs":962,"ingressToFirstOutputMs":16305,"ingressToDeliveryMs":16710}
+Sep 02 16:12:09 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=13
+Sep 02 16:12:16 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":116,"ingressToTurnMs":613,"ingressToFirstOutputMs":6091,"ingressToDeliveryMs":6810}
+Sep 02 16:13:01 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=19
+Sep 02 16:13:07 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":83,"ingressToTurnMs":542,"ingressToFirstOutputMs":4863,"ingressToDeliveryMs":5926}
+Sep 02 16:13:36 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=21
+Sep 02 16:13:39 full-white.ptr.network crontab[1497287]: (root) LIST (root)
+Sep 02 16:13:42 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":321,"ingressToTurnMs":938,"ingressToFirstOutputMs":4742,"ingressToDeliveryMs":6526}
+Sep 02 16:14:31 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=6
+Sep 02 16:14:44 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":183,"ingressToTurnMs":742,"ingressToFirstOutputMs":11111,"ingressToDeliveryMs":12612}
+Sep 02 16:15:08 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=4
+Sep 02 16:15:51 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":121,"ingressToTurnMs":788,"ingressToFirstOutputMs":40866,"ingressToDeliveryMs":43404}
+Sep 02 16:16:22 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=1
+Sep 02 16:24:54 full-white.ptr.network node[1497164]: [eve:channel.dispatch] channel handler threw {
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:   routeKey: 'POST /eve/v1/telegram/reset',
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:   channel: 'telegram',
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:   error: {
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:     errorId: '8969eb46-d2d5-4f7f-876f-44e2a06598c5',
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:     message: 'Error: Timed out waiting for session "wrun_01M1H3XTNKB1ZHJH8M2145C257" to release its command inbox.',
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:     detail: 'Error: Timed out waiting for session "wrun_01M1H3XTNKB1ZHJH8M2145C257" to release its command inbox.\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at waitForCommandHookRelease (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:54676:30)\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async dispatchWorkflowCommand (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:54627:31)\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async Object.dispatchSession (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:54586:11)\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async Object.reset (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:11333:11)\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async handleTelegramResetRequest (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/index.mjs:39117:27)\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:55247:27\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async withDevelopmentVercelOidcContext (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:55279:10)\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:55246:8\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async traceChannelRequest (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:12891:85)\n' +
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:       '    at async dispatchChannelRequest (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:55232:9)'
+Sep 02 16:24:54 full-white.ptr.network node[1497164]:   }
+Sep 02 16:24:54 full-white.ptr.network node[1497164]: }
+Sep 02 16:25:01 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=32
+Sep 02 16:25:17 full-white.ptr.network node[1497164]: <--- Last few GCs --->
+Sep 02 16:25:17 full-white.ptr.network node[1497164]: [1497230:0x8970000]   916702 ms: Scavenge 338.9 (349.8) -> 334.7 (349.0) MB, pooled: 0 MB, 1.72 / 0.01 ms  (average mu = 0.296, current mu = 0.300) task;
+Sep 02 16:25:17 full-white.ptr.network node[1497164]: [1497230:0x8970000]   917676 ms: Mark-Compact (reduce) 337.6 (349.5) -> 330.4 (340.8) MB, pooled: 0 MB, 553.55 / 0.09 ms  (+ 266.5 ms in 39 steps since start of marking, biggest step 11.2 ms, walltime since start of marking 974 ms) (average mu = 0.344, cu
+Sep 02 16:25:17 full-white.ptr.network node[1497164]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:25:17 full-white.ptr.network node[1497164]: ----- Native stack trace -----
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  1: 0x74eae8 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  2: 0xc42680  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  3: 0xc4276f  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  4: 0xee5fc5  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  5: 0xee5ff2  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  6: 0xee62ea  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  7: 0xef6fea  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  8: 0xefb390  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:17 full-white.ptr.network node[1497164]:  9: 0x198d931  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: Built server process exited unexpectedly (code=null, signal=SIGABRT).
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: 2026-09-02T13:10:01.444Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=2
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":162,"ingressToTurnMs":962,"ingressToFirstOutputMs":16305,"ingressToDeliveryMs":16710}
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=13
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":116,"ingressToTurnMs":613,"ingressToFirstOutputMs":6091,"ingressToDeliveryMs":6810}
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=19
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":83,"ingressToTurnMs":542,"ingressToFirstOutputMs":4863,"ingressToDeliveryMs":5926}
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=21
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":321,"ingressToTurnMs":938,"ingressToFirstOutputMs":4742,"ingressToDeliveryMs":6526}
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=6
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":183,"ingressToTurnMs":742,"ingressToFirstOutputMs":11111,"ingressToDeliveryMs":12612}
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=4
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: {"event":"telegram_turn_latency","ingressToStatusMs":121,"ingressToTurnMs":788,"ingressToFirstOutputMs":40866,"ingressToDeliveryMs":43404}
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=1
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [eve:channel.dispatch] channel handler threw {
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:   routeKey: 'POST /eve/v1/telegram/reset',
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:   channel: 'telegram',
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:   error: {
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:     errorId: '8969eb46-d2d5-4f7f-876f-44e2a06598c5',
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:     message: 'Error: Timed out waiting for session "wrun_01M1H3XTNKB1ZHJH8M2145C257" to release its command inbox.',
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:     detail: 'Error: Timed out waiting for session "wrun_01M1H3XTNKB1ZHJH8M2145C257" to release its command inbox.\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at waitForCommandHookRelease (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:54676:30)\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async dispatchWorkflowCommand (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:54627:31)\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async Object.dispatchSession (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:54586:11)\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async Object.reset (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:11333:11)\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async handleTelegramResetRequest (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/index.mjs:39117:27)\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:55247:27\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async withDevelopmentVercelOidcContext (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:55279:10)\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:55246:8\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async traceChannelRequest (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:12891:85)\n' +
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:       '    at async dispatchChannelRequest (file:///root/iva/versions/0.4.0-f8b6ac22372a+85272e27/.output/server/_libs/eve+zod.mjs:55232:9)'
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:   }
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: }
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [security] inbound flagged: clean lookalikes=32
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: <--- Last few GCs --->
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [1497230:0x8970000]   916702 ms: Scavenge 338.9 (349.8) -> 334.7 (349.0) MB, pooled: 0 MB, 1.72 / 0.01 ms  (average mu = 0.296, current mu = 0.300) task;
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: [1497230:0x8970000]   917676 ms: Mark-Compact (reduce) 337.6 (349.5) -> 330.4 (340.8) MB, pooled: 0 MB, 553.55 / 0.09 ms  (+ 266.5 ms in 39 steps since start of marking, biggest step 11.2 ms, walltime since start of marking 974 ms) (average mu = 0.344, cu
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+Sep 02 16:25:18 full-white.ptr.network node[1497164]: ----- Native stack trace -----
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  1: 0x74eae8 node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  2: 0xc42680  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  3: 0xc4276f  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  4: 0xee5fc5  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  5: 0xee5ff2  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  6: 0xee62ea  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  7: 0xef6fea  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  8: 0xefb390  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network node[1497164]:  9: 0x198d931  [/root/.nvm/versions/node/v24.18.0/bin/node]
+Sep 02 16:25:18 full-white.ptr.network systemd[764]: iva.service: Main process exited, code=exited, status=1/FAILURE
+Sep 02 16:25:18 full-white.ptr.network systemd[764]: iva.service: Failed with result 'exit-code'.
+Sep 02 16:25:18 full-white.ptr.network systemd[764]: iva.service: Consumed 3min 55.341s CPU time, 392.8M memory peak, 0B memory swap peak.
+Sep 02 16:25:28 full-white.ptr.network systemd[764]: iva.service: Scheduled restart job, restart counter is at 1.
+Sep 02 16:25:28 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:25:32 full-white.ptr.network node[1497501]: eve: initializing 1 sandbox template...
+Sep 02 16:25:32 full-white.ptr.network node[1497501]: eve: initialized 1 sandbox template (1 reused, 0 built).
+Sep 02 16:25:33 full-white.ptr.network node[1497501]: [world-local] Re-enqueued 6 active run(s) on startup
+Sep 02 16:25:33 full-white.ptr.network node[1497501]: 2026-09-02T13:25:33.612Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:25:33 full-white.ptr.network node[1497501]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:25:33 full-white.ptr.network node[1497501]: [START] server listening at http://127.0.0.1:8723/
+Sep 02 16:25:39 full-white.ptr.network node[1497501]: [security] inbound flagged: clean lookalikes=32
+Sep 02 16:25:59 full-white.ptr.network node[1497501]: [telegram] accepted update 235841570 did not start a turn within 20000ms
+Sep 02 16:26:30 full-white.ptr.network node[1497501]: [security] inbound flagged: clean lookalikes=32
+Sep 02 16:26:51 full-white.ptr.network node[1497501]: [telegram] accepted update 235841570 did not start a turn within 20000ms
+Sep 02 16:26:54 full-white.ptr.network node[1497501]: [security] inbound flagged: clean lookalikes=32
+Sep 02 16:27:14 full-white.ptr.network node[1497501]: [telegram] accepted update 235841570 did not start a turn within 20000ms
+Sep 02 16:27:16 full-white.ptr.network node[1497501]: [security] inbound flagged: clean lookalikes=32
+Sep 02 16:27:37 full-white.ptr.network node[1497501]: [telegram] accepted update 235841570 did not start a turn within 20000ms
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: Stopping iva.service - Iva...
+Sep 02 16:33:39 full-white.ptr.network node[1497501]: [102B blob data]
+Sep 02 16:33:39 full-white.ptr.network node[1497501]: 
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: iva.service: Consumed 23.129s CPU time, 498.3M memory peak, 0B memory swap peak.
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:33:44 full-white.ptr.network node[1498242]: eve: initializing 1 sandbox template...
+Sep 02 16:33:44 full-white.ptr.network node[1498242]: eve: initialized 1 sandbox template (1 reused, 0 built).
+Sep 02 16:33:45 full-white.ptr.network node[1498242]: 2026-09-02T13:33:45.516Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:33:45 full-white.ptr.network node[1498242]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:33:45 full-white.ptr.network node[1498242]: [START] server listening at http://127.0.0.1:8723/
+Sep 02 16:35:27 full-white.ptr.network systemd[764]: Stopping iva.service - Iva...
+Sep 02 16:35:27 full-white.ptr.network node[1498242]: [70B blob data]
+Sep 02 16:35:27 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:35:27 full-white.ptr.network systemd[764]: iva.service: Consumed 4.948s CPU time, 9.5M memory peak, 0B memory swap peak.
+Sep 02 16:35:27 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:35:32 full-white.ptr.network node[1498687]: eve: initializing 1 sandbox template...
+Sep 02 16:35:32 full-white.ptr.network node[1498687]: eve: initialized 1 sandbox template (1 reused, 0 built).
+Sep 02 16:35:34 full-white.ptr.network node[1498687]: 2026-09-02T13:35:34.194Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:35:34 full-white.ptr.network node[1498687]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:35:34 full-white.ptr.network node[1498687]: [START] server listening at http://127.0.0.1:8723/
+Sep 02 16:43:38 full-white.ptr.network systemd[764]: Stopping iva.service - Iva...
+Sep 02 16:43:38 full-white.ptr.network node[1498687]: [70B blob data]
+Sep 02 16:43:38 full-white.ptr.network systemd[764]: Stopped iva.service - Iva.
+Sep 02 16:43:38 full-white.ptr.network systemd[764]: iva.service: Consumed 6.326s CPU time, 408.9M memory peak, 0B memory swap peak.
+Sep 02 16:43:38 full-white.ptr.network systemd[764]: Started iva.service - Iva.
+Sep 02 16:43:41 full-white.ptr.network node[1499768]: eve: initializing 1 sandbox template...
+Sep 02 16:43:41 full-white.ptr.network node[1499768]: eve: initialized 1 sandbox template (1 reused, 0 built).
+Sep 02 16:43:42 full-white.ptr.network node[1499768]: 2026-09-02T13:43:42.821Z schedule-migration: disabled by IVA_MEMORY_EVE_SCHEDULES=0
+Sep 02 16:43:42 full-white.ptr.network node[1499768]: ➜ Listening on: http://127.0.0.1:8723/
+Sep 02 16:43:43 full-white.ptr.network node[1499768]: [START] server listening at http://127.0.0.1:8723/
+Sep 02 16:46:04 full-white.ptr.network node[1499768]: [security] inbound flagged: clean lookalikes=9
+
+
+===== LOG iva-telegram-poll.service (120) =====
+Sep 02 14:54:13 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 14:54:14 full-white.ptr.network env[1488835]: 2026-09-02T11:54:14.905Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 14:54:15 full-white.ptr.network env[1488835]: 2026-09-02T11:54:15.005Z deleteWebhook: ok (drop_pending=false)
+Sep 02 14:54:15 full-white.ptr.network env[1488835]: 2026-09-02T11:54:15.183Z starting offset: 235841527
+Sep 02 14:58:15 full-white.ptr.network env[1488835]: 2026-09-02T11:58:15.636Z deliver: eve unavailable (fetch failed, attempt 1) — waiting for server
+Sep 02 15:26:57 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:26:57 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:26:57 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 5.962s CPU time, 98.5M memory peak, 0B memory swap peak.
+Sep 02 15:26:57 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:26:58 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:27:00 full-white.ptr.network env[1489999]: 2026-09-02T12:27:00.516Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 15:27:00 full-white.ptr.network env[1489999]: 2026-09-02T12:27:00.669Z deleteWebhook: ok (drop_pending=false)
+Sep 02 15:27:00 full-white.ptr.network env[1489999]: 2026-09-02T12:27:00.822Z starting offset: 235841546
+Sep 02 15:36:13 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:36:13 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:36:13 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 2.092s CPU time, 98.4M memory peak, 7.4M memory swap peak.
+Sep 02 15:36:13 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:36:14 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:36:23 full-white.ptr.network env[1493468]: 2026-09-02T12:36:23.373Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 15:36:23 full-white.ptr.network env[1493468]: 2026-09-02T12:36:23.839Z deleteWebhook: ok (drop_pending=false)
+Sep 02 15:36:24 full-white.ptr.network env[1493468]: 2026-09-02T12:36:24.133Z starting offset: 235841548
+Sep 02 15:36:24 full-white.ptr.network env[1493468]: 2026-09-02T12:36:24.302Z turn timeout reaped for 193409109: after 521s
+Sep 02 15:36:24 full-white.ptr.network env[1493468]: 2026-09-02T12:36:24.315Z stale run 193409109: has no session id
+Sep 02 15:37:55 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:37:55 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:37:55 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 2.034s CPU time, 101.9M memory peak, 21.8M memory swap peak.
+Sep 02 15:37:55 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:37:56 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:37:57 full-white.ptr.network env[1495205]: 2026-09-02T12:37:57.173Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 15:37:57 full-white.ptr.network env[1495205]: 2026-09-02T12:37:57.320Z deleteWebhook: ok (drop_pending=false)
+Sep 02 15:37:57 full-white.ptr.network env[1495205]: 2026-09-02T12:37:57.558Z starting offset: 235841548
+Sep 02 15:40:07 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:40:07 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:40:07 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 1.490s CPU time, 96.8M memory peak, 0B memory swap peak.
+Sep 02 15:40:07 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:40:08 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:40:08 full-white.ptr.network env[1495563]: 2026-09-02T12:40:08.954Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 15:40:09 full-white.ptr.network env[1495563]: 2026-09-02T12:40:09.049Z deleteWebhook: ok (drop_pending=false)
+Sep 02 15:40:09 full-white.ptr.network env[1495563]: 2026-09-02T12:40:09.149Z starting offset: 235841548
+Sep 02 15:55:28 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:55:28 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:55:28 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 2.424s CPU time, 96.9M memory peak, 0B memory swap peak.
+Sep 02 15:55:28 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:55:28 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:55:29 full-white.ptr.network env[1496396]: 2026-09-02T12:55:29.867Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 15:55:29 full-white.ptr.network env[1496396]: 2026-09-02T12:55:29.966Z deleteWebhook: ok (drop_pending=false)
+Sep 02 15:55:30 full-white.ptr.network env[1496396]: 2026-09-02T12:55:30.082Z starting offset: 235841556
+Sep 02 15:55:43 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:55:43 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:55:43 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 1.628s CPU time, 102.4M memory peak, 0B memory swap peak.
+Sep 02 15:55:43 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:55:43 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:55:44 full-white.ptr.network env[1496536]: 2026-09-02T12:55:44.876Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 15:55:44 full-white.ptr.network env[1496536]: 2026-09-02T12:55:44.965Z deleteWebhook: ok (drop_pending=false)
+Sep 02 15:55:45 full-white.ptr.network env[1496536]: 2026-09-02T12:55:45.085Z starting offset: 235841556
+Sep 02 15:56:09 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:56:09 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:56:09 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 1.429s CPU time, 94.3M memory peak, 0B memory swap peak.
+Sep 02 15:56:09 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 15:56:10 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 15:56:12 full-white.ptr.network env[1496684]: 2026-09-02T12:56:12.305Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 15:56:12 full-white.ptr.network env[1496684]: 2026-09-02T12:56:12.455Z deleteWebhook: ok (drop_pending=false)
+Sep 02 15:56:12 full-white.ptr.network env[1496684]: 2026-09-02T12:56:12.586Z starting offset: 235841556
+Sep 02 16:03:24 full-white.ptr.network env[1496684]: 2026-09-02T13:03:24.387Z reset for chat 193409109: -> reset (address)
+Sep 02 16:03:34 full-white.ptr.network env[1496684]: 2026-09-02T13:03:34.271Z reset for chat 193409109: -> no_active_session (address)
+Sep 02 16:05:31 full-white.ptr.network env[1496684]: 2026-09-02T13:05:31.309Z deliver: eve replied 503 (attempt 1/3) — retrying (may be transient)
+Sep 02 16:05:52 full-white.ptr.network env[1496684]: 2026-09-02T13:05:52.673Z deliver: eve replied 503 (attempt 2/3) — retrying (may be transient)
+Sep 02 16:06:15 full-white.ptr.network env[1496684]: 2026-09-02T13:06:15.211Z deliver: eve replied 503 3 times; giving up this pass; durable owner retains update 235841562
+Sep 02 16:07:05 full-white.ptr.network env[1496684]: 2026-09-02T13:07:05.986Z deliver: eve replied 503 (attempt 1/3) — retrying (may be transient)
+Sep 02 16:07:28 full-white.ptr.network env[1496684]: 2026-09-02T13:07:28.032Z deliver: eve replied 503 (attempt 2/3) — retrying (may be transient)
+Sep 02 16:07:50 full-white.ptr.network env[1496684]: 2026-09-02T13:07:50.583Z deliver: eve replied 503 3 times; giving up this pass; durable owner retains update 235841562
+Sep 02 16:08:41 full-white.ptr.network env[1496684]: 2026-09-02T13:08:41.279Z deliver: eve replied 503 (attempt 1/3) — retrying (may be transient)
+Sep 02 16:09:02 full-white.ptr.network env[1496684]: 2026-09-02T13:09:02.679Z deliver: eve replied 503 (attempt 2/3) — retrying (may be transient)
+Sep 02 16:09:25 full-white.ptr.network env[1496684]: 2026-09-02T13:09:25.199Z deliver: eve replied 503 3 times; giving up this pass; durable owner retains update 235841562
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 2.810s CPU time, 102.2M memory peak, 0B memory swap peak.
+Sep 02 16:09:54 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:09:55 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:09:57 full-white.ptr.network env[1497172]: 2026-09-02T13:09:57.588Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 16:09:57 full-white.ptr.network env[1497172]: 2026-09-02T13:09:57.748Z deleteWebhook: ok (drop_pending=false)
+Sep 02 16:09:57 full-white.ptr.network env[1497172]: 2026-09-02T13:09:57.879Z starting offset: 235841563
+Sep 02 16:24:23 full-white.ptr.network env[1497172]: 2026-09-02T13:24:23.754Z turn timeout reaped for 193409109: after 481s
+Sep 02 16:24:38 full-white.ptr.network env[1497172]: 2026-09-02T13:24:38.760Z stale run reset failed for 193409109:: The operation was aborted due to timeout
+Sep 02 16:25:18 full-white.ptr.network env[1497172]: 2026-09-02T13:25:18.166Z deliver: eve unavailable (fetch failed, attempt 1) — waiting for server
+Sep 02 16:25:19 full-white.ptr.network env[1497172]: 2026-09-02T13:25:19.175Z deliver: eve unavailable (fetch failed, attempt 2) — waiting for server
+Sep 02 16:25:21 full-white.ptr.network env[1497172]: 2026-09-02T13:25:21.184Z deliver: eve unavailable (fetch failed, attempt 3) — waiting for server
+Sep 02 16:25:24 full-white.ptr.network env[1497172]: 2026-09-02T13:25:24.190Z deliver: eve unavailable (fetch failed, attempt 4) — waiting for server
+Sep 02 16:25:28 full-white.ptr.network env[1497172]: 2026-09-02T13:25:28.198Z deliver: eve unavailable (fetch failed, attempt 5) — waiting for server
+Sep 02 16:25:33 full-white.ptr.network env[1497172]: 2026-09-02T13:25:33.209Z deliver: eve unavailable (fetch failed, attempt 6) — waiting for server
+Sep 02 16:25:59 full-white.ptr.network env[1497172]: 2026-09-02T13:25:59.597Z deliver: eve replied 503 3 times; giving up this pass; durable owner retains update 235841570
+Sep 02 16:26:52 full-white.ptr.network env[1497172]: 2026-09-02T13:26:52.912Z deliver: eve replied 503 (attempt 1/3) — retrying (may be transient)
+Sep 02 16:27:14 full-white.ptr.network env[1497172]: 2026-09-02T13:27:14.782Z deliver: eve replied 503 (attempt 2/3) — retrying (may be transient)
+Sep 02 16:27:37 full-white.ptr.network env[1497172]: 2026-09-02T13:27:37.210Z deliver: eve replied 503 3 times; giving up this pass; durable owner retains update 235841570
+Sep 02 16:28:00 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:28:00 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:28:00 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 2.870s CPU time, 93.5M memory peak, 0B memory swap peak.
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:33:39 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:33:41 full-white.ptr.network env[1498250]: 2026-09-02T13:33:41.816Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 16:33:41 full-white.ptr.network env[1498250]: 2026-09-02T13:33:41.974Z deleteWebhook: ok (drop_pending=false)
+Sep 02 16:33:42 full-white.ptr.network env[1498250]: 2026-09-02T13:33:42.105Z starting offset: 235841571
+Sep 02 16:35:35 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:35:35 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:35:35 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 1.375s CPU time, 2.4M memory peak, 0B memory swap peak.
+Sep 02 16:35:35 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:35:36 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:35:37 full-white.ptr.network env[1498722]: 2026-09-02T13:35:37.259Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 16:35:37 full-white.ptr.network env[1498722]: 2026-09-02T13:35:37.357Z deleteWebhook: ok (drop_pending=false)
+Sep 02 16:35:37 full-white.ptr.network env[1498722]: 2026-09-02T13:35:37.459Z starting offset: 235841571
+Sep 02 16:43:46 full-white.ptr.network systemd[764]: Stopping iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:43:46 full-white.ptr.network systemd[764]: Stopped iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:43:46 full-white.ptr.network systemd[764]: iva-telegram-poll.service: Consumed 1.814s CPU time, 99.1M memory peak, 0B memory swap peak.
+Sep 02 16:43:46 full-white.ptr.network systemd[764]: Starting iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook)...
+Sep 02 16:43:46 full-white.ptr.network systemd[764]: Started iva-telegram-poll.service - Iva Telegram polling bridge (getUpdates → local webhook).
+Sep 02 16:43:47 full-white.ptr.network env[1499801]: 2026-09-02T13:43:47.612Z telegram-poll start → messages http://127.0.0.1:8723/eve/v1/telegram/accepted; callbacks http://127.0.0.1:8723/eve/v1/telegram
+Sep 02 16:43:47 full-white.ptr.network env[1499801]: 2026-09-02T13:43:47.714Z deleteWebhook: ok (drop_pending=false)
+Sep 02 16:43:47 full-white.ptr.network env[1499801]: 2026-09-02T13:43:47.813Z starting offset: 235841571
+Sep 02 16:54:05 full-white.ptr.network env[1499801]: 2026-09-02T13:54:05.922Z turn timeout reaped for 193409109: after 482s
+Sep 02 16:54:07 full-white.ptr.network env[1499801]: 2026-09-02T13:54:07.137Z reset for chat 193409109: -> reset (wrun_01M1H5X90BWH81EFQ4TFJ9D366)
+
+
+===== LOG iva-telegram-userbot.service (80) =====
+Sep 02 16:24:40 full-white.ptr.network env[1461688]:                              5cb63fd473ca4c729e7c
+Sep 02 16:24:40 full-white.ptr.network env[1461688]:                              1316987fc67e
+Sep 02 16:24:41 full-white.ptr.network env[1461688]: [09/02/26 16:24:41] INFO     Processing request of type            server.py:733
+Sep 02 16:24:41 full-white.ptr.network env[1461688]:                              ListToolsRequest
+Sep 02 16:24:41 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:24:41 full-white.ptr.network env[1461688]:                              CallToolRequest
+Sep 02 16:24:52 full-white.ptr.network env[1461688]: [09/02/26 16:24:52] INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              bb2dd22433684d92a32a
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              cd847be248a8
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                     INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              6fbc6d0b66174668a846
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              b1af021db00e
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              ListToolsRequest
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:24:52 full-white.ptr.network env[1461688]:                              CallToolRequest
+Sep 02 16:25:10 full-white.ptr.network env[1461688]: [09/02/26 16:25:10] INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              b851f1da5c184de78eed
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              584bb4344a83
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                     INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              2104db4f9d7f4f478bb6
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              12d376af4d96
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              ListToolsRequest
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:25:10 full-white.ptr.network env[1461688]:                              CallToolRequest
+Sep 02 16:29:04 full-white.ptr.network env[1461688]: [09/02/26 16:29:04] INFO     Got difference for channel           updates.py:474
+Sep 02 16:29:04 full-white.ptr.network env[1461688]:                              3320156340 updates
+Sep 02 16:46:34 full-white.ptr.network env[1461688]: [09/02/26 16:46:34] INFO     Got difference for channel           updates.py:474
+Sep 02 16:46:34 full-white.ptr.network env[1461688]:                              1179238799 updates
+Sep 02 16:49:37 full-white.ptr.network env[1461688]: [09/02/26 16:49:37] INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              9009c4a31bb64e55a2b8
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              fbfc25d6b0aa
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                     INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              563af36cbe33425d91fb
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              334f07e275b9
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:49:37 full-white.ptr.network env[1461688]:                              ListToolsRequest
+Sep 02 16:49:49 full-white.ptr.network env[1461688]: [09/02/26 16:49:49] INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              afcba18b9d984e56a96b
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              7d186828fa96
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                     INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              df767ed17046473c8e4a
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              930e12227c9b
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:49:49 full-white.ptr.network env[1461688]:                              ListToolsRequest
+Sep 02 16:49:50 full-white.ptr.network env[1461688]: [09/02/26 16:49:50] INFO     Processing request of type            server.py:733
+Sep 02 16:49:50 full-white.ptr.network env[1461688]:                              CallToolRequest
+Sep 02 16:49:55 full-white.ptr.network env[1461688]: [09/02/26 16:49:55] INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              1d4832b347fe4c579315
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              b8cb6d9d0e91
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                     INFO     Created new          streamable_http_manager.py:281
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              transport with
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              session ID:
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              e97107c175e546b0ac86
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              183cb1c7234f
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              ListToolsRequest
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                     INFO     Processing request of type            server.py:733
+Sep 02 16:49:55 full-white.ptr.network env[1461688]:                              CallToolRequest
+Sep 02 16:50:25 full-white.ptr.network env[1461688]: [09/02/26 16:50:25] INFO     Got difference for channel           updates.py:474
+Sep 02 16:50:25 full-white.ptr.network env[1461688]:                              1394050290 updates
+
+
+===== KONEC =====
+2026-09-02T17:10:14+03:00

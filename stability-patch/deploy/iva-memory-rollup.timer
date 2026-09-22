@@ -1,0 +1,10 @@
+[Unit]
+Description=Iva bounded nightly memory rollup
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 Europe/Minsk
+AccuracySec=5m
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

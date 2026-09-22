@@ -1,0 +1,17 @@
+[Unit]
+Description=Iva incremental sync of configured Telegram chats
+After=network-online.target iva.service telegram-userbot.service
+
+[Service]
+UMask=0077
+Type=oneshot
+WorkingDirectory=/root/iva
+EnvironmentFile=/root/iva/.env
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Nice=10
+CPUQuota=35%
+MemoryMax=512M
+TimeoutStartSec=30min
+TimeoutStopSec=30s
+KillMode=control-group
+ExecStart=/usr/bin/flock -w 900 /root/iva/.telegram-sync.lock /root/.nvm/versions/node/v24.18.0/bin/node --env-file=.env scripts/memory/telegram-sync.ts

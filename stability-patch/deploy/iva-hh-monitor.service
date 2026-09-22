@@ -1,0 +1,16 @@
+[Unit]
+Description=Iva HH and rabota.by vacancy monitor
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/iva
+EnvironmentFile=/root/iva/.env
+Environment=PATH=/root/.nvm/versions/node/v24.18.0/bin:/usr/local/bin:/usr/bin:/bin
+Nice=10
+CPUQuota=25%
+MemoryMax=256M
+TimeoutStartSec=5min
+TimeoutStopSec=15s
+KillMode=control-group
+ExecStart=/usr/bin/flock -w 10 /root/iva/.hh-monitor.lock /root/.nvm/versions/node/v24.18.0/bin/node --env-file=.env scripts/hh-check.ts

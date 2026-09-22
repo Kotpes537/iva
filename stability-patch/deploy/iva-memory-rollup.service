@@ -1,0 +1,18 @@
+[Unit]
+Description=Iva bounded external memory rollup
+After=network-online.target iva.service
+
+[Service]
+Type=oneshot
+UMask=0077
+WorkingDirectory=__PROJECT_DIR__
+EnvironmentFile=__PROJECT_DIR__/.env
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=ROLLUP_TURN_TIMEOUT_MS=300000
+Environment=NODE_OPTIONS=--max-old-space-size=384
+Nice=10
+TimeoutStartSec=480
+MemoryHigh=380M
+MemoryMax=520M
+ExecStart=/usr/bin/flock -n __PROJECT_DIR__/.memory.lock __NODE_PATH__ --env-file=.env scripts/memory/guarded-rollup.mjs daily
+

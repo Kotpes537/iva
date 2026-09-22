@@ -1,0 +1,7 @@
+--- sync-iva-config-snapshot.sh
++++ sync-iva-config-snapshot.sh
+@@ -89,1 +89,3 @@
+   agent/tools/read_file.ts
++  agent/tools/nearby-places.ts
++  agent/lib/nearby-places.test.ts
+   scripts/poller/queue.ts

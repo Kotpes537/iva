@@ -1,0 +1,132 @@
+export const DEFAULT_UPDATE_BRANCH = "main";
+export const UPDATE_BRANCH_CONFIG = "iva.updateBranch";
+
+export type GitResult = {
+  code: number;
+  stdout?: string;
+  stderr?: string;
+};
+
+export type Git = (...args: string[]) => Promise<GitResult>;
+
+type ResolveUpdateTargetOptions = {
+  git?: Git;
+  remote?: string;
+  defaultBranch?: string;
+};
+
+function output(result: GitResult): string {
+  return String(result?.stdout ?? "").trim();
+}
+
+async function requireGit(git: Git, ...args: string[]): Promise<string> {
+  const result = await git(...args);
+  if (result.code !== 0)
+    throw new Error(result.stderr || result.stdout || `git ${args[0]} failed`);
+  return output(result);
+}
+
+async function fetchBranch(
+  git: Git,
+  remote: string,
+  branch: string,
+): Promise<string> {
+  const valid = await git("check-ref-format", "--branch", branch);
+  if (valid.code !== 0) throw new Error(`invalid update branch: ${branch}`);
+  const fetched = await git("fetch", "--prune", remote, `refs/heads/${branch}`);
+  if (fetched.code !== 0)
+    throw new Error(fetched.stderr || `couldn't fetch ${remote}/${branch}`);
+  return requireGit(git, "rev-parse", "FETCH_HEAD");
+}
+
+async function tryFetchBranch(
+  git: Git,
+  remote: string,
+  branch: string,
+): Promise<string | null> {
+  try {
+    return await fetchBranch(git, remote, branch);
+  } catch {
+    return null;
+  }
+}
+
+export async function resolveUpdateTarget({
+  git,
+  remote = "origin",
+  defaultBranch = DEFAULT_UPDATE_BRANCH,
+}: ResolveUpdateTargetOptions = {}) {
+  if (typeof git !== "function")
+    throw new Error("update target resolver requires git");
+  const currentBranch = await requireGit(
+    git,
+    "rev-parse",
+    "--abbrev-ref",
+    "HEAD",
+  );
+  if (!currentBranch || currentBranch === "HEAD")
+    throw new Error("detached HEAD: switch to the update branch first");
+
+  const configured = await git(
+    "config",
+    "--local",
+    "--get",
+    UPDATE_BRANCH_CONFIG,
+  );
+  const configuredBranch = configured.code === 0 ? output(configured) : "";
+  if (configuredBranch) {
+    return {
+      branch: configuredBranch,
+      currentBranch,
+      configured: true,
+      legacyMigration: false,
+      targetHead: await fetchBranch(git, remote, configuredBranch),
+    };
+  }
+
+  if (currentBranch !== defaultBranch) {
+    const defaultHead = await tryFetchBranch(git, remote, defaultBranch);
+    const merged = await git(
+      "merge-base",
+      "--is-ancestor",
+      "HEAD",
+      defaultHead ?? "",
+    );
+    if (defaultHead && merged.code === 0) {
+      return {
+        branch: defaultBranch,
+        currentBranch,
+        configured: false,
+        legacyMigration: true,
+        targetHead: defaultHead,
+      };
+    }
+  }
+
+  const currentHead = await tryFetchBranch(git, remote, currentBranch);
+  if (!currentHead) {
+    const fallbackHead = await fetchBranch(git, remote, defaultBranch);
+    return {
+      branch: defaultBranch,
+      currentBranch,
+      configured: false,
+      legacyMigration: true,
+      targetHead: fallbackHead,
+    };
+  }
+
+  return {
+    branch: currentBranch,
+    currentBranch,
+    configured: false,
+    legacyMigration: false,
+    targetHead: currentHead,
+  };
+}
+
+export async function persistUpdateBranch(
+  git: Git,
+  branch: string,
+): Promise<void> {
+  await requireGit(git, "config", "--local", UPDATE_BRANCH_CONFIG, branch);
+}

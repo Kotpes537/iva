@@ -1,0 +1,11 @@
+[Unit]
+Description=Check Iva workflows that did not close after reply delivery
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+Persistent=true
+Unit=iva-stalled-completion-guard.service
+
+[Install]
+WantedBy=timers.target

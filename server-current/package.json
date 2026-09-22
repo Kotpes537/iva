@@ -1,0 +1,59 @@
+{
+  "name": "iva",
+  "version": "0.2.5",
+  "type": "module",
+  "bin": {
+    "iva": "bin/iva.mjs"
+  },
+  "imports": {
+    "#*": "./agent/*",
+    "#evals/*": "./evals/*"
+  },
+  "scripts": {
+    "iva": "node bin/iva.mjs",
+    "setup": "node scripts/setup.mjs",
+    "check-port": "node scripts/check-port.mjs",
+    "build": "eve build",
+    "dev": "eve dev",
+    "start": "eve start",
+    "init-vault": "node scripts/init-vault.mjs",
+    "digest": "node scripts/daily-digest.ts",
+    "poll": "node --env-file=.env scripts/telegram-poll.mjs",
+    "telegram:test": "node --test scripts/lib/telegram-rich.test.mjs",
+    "telegram:capabilities": "node --env-file=.env scripts/telegram-capabilities.mjs",
+    "telegram:self-test": "node --env-file=.env scripts/telegram-self-test.mjs",
+    "telegram:topics": "node --env-file=.env scripts/telegram-topics-setup.mjs",
+    "reminders:test": "node --test scripts/reminders/store.test.mjs",
+    "telegram:local:install": "bash scripts/install-local-bot-api.sh",
+    "telegram:local:enable": "bash scripts/enable-local-bot-api.sh",
+    "memory": "node --env-file=.env scripts/memory/rollup.ts",
+    "doctor": "node --env-file=.env scripts/memory/doctor.ts",
+    "typecheck": "tsgo",
+    "postinstall": "patch-package"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "4.0.0-beta.76",
+    "@ai-sdk/openai-compatible": "^3.0.0-beta.57",
+    "@vercel/connect": "0.2.2",
+    "@workflow/world-postgres": "5.0.0-beta.19",
+    "ai": "7.0.0-beta.178",
+    "croner": "10.0.1",
+    "eve": "0.11.4",
+    "just-bash": "^3.0.0",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.x",
+    "@typescript/native-preview": "7.0.0-dev.20260523.1",
+    "patch-package": "^8.0.1"
+  },
+  "overrides": {
+    "ai": "7.0.0-beta.178"
+  },
+  "resolutions": {
+    "ai": "7.0.0-beta.178"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

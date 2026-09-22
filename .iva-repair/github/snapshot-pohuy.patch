@@ -1,0 +1,11 @@
+--- sync-iva-config-snapshot.sh
++++ sync-iva-config-snapshot.sh
+@@ -116,2 +116,6 @@
+ done
++
++if [[ -d "$DATA_DIR/custom/agent/skills/pohuy" ]]; then
++  mkdir -p "$REPO_DIR/custom/agent/skills"
++  cp -a "$DATA_DIR/custom/agent/skills/pohuy" "$REPO_DIR/custom/agent/skills/pohuy"
++fi
+ 
+ "$NODE" --version > "$REPO_DIR/metadata/node-version.txt"

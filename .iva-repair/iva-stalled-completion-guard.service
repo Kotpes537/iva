@@ -1,0 +1,12 @@
+[Unit]
+Description=Iva stalled workflow completion guard
+After=iva.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/iva/current
+EnvironmentFile=/root/iva/current/.env
+Environment=ASSISTANT_DATA_DIR=/root/iva/data
+Environment=IVA_ROOT=/root/iva
+Environment=IVA_STALLED_COMPLETION_GRACE_MS=120000
+ExecStart=/root/.nvm/versions/node/v24.18.0/bin/node scripts/recover-stalled-completions.mjs

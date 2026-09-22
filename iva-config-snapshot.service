@@ -1,0 +1,10 @@
+[Unit]
+Description=Iva safe configuration snapshot to private GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/iva
+Environment=PATH=/root/.nvm/versions/node/v24.17.0/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env bash /root/sync-iva-config-snapshot.sh
