@@ -9,6 +9,7 @@ const PROVIDERS: Readonly<Record<string, string>> = {
   openrouter: "OpenRouter",
   opencode: "OpenCode",
   ollama: "Ollama",
+  gigachat: "GigaChat",
   custom: "API",
 };
 

@@ -222,6 +222,18 @@ export const CATALOG: Record<string, ProviderCatalogEntry> = {
       "moonshotai/kimi-k3",
     ],
   },
+  gigachat: {
+    label: "GigaChat (Cloud.ru)",
+    auth: "key",
+    base: "https://foundation-models.api.cloud.ru/v1",
+    baseVar: null,
+    keyVar: "GIGACHAT_API_KEY",
+    modelVar: "GIGACHAT_MODEL",
+    def: "GigaChat/GigaChat-4-708B-A41",
+    visionVar: null,
+    visionDef: null,
+    models: ["GigaChat/GigaChat-4-708B-A41"],
+  },
   custom: {
     label: "Custom API",
     // Ключ опционален: локальный или self-hosted эндпоинт живёт без авторизации.
@@ -468,6 +480,10 @@ async function liveSource(
     return await claudeCatalog(listClaudeCatalog, claudeEnv);
   if (provider === "antigravity")
     return await antigravityCatalog(listAntigravityCatalog, antigravityEnv);
+  if (provider === "gigachat" && endpoint) {
+    const models = await httpCatalog(provider, key, endpoint, fetchFn);
+    return models.filter(({ id }) => CATALOG.gigachat.models.includes(id));
+  }
   if (endpoint && provider !== "openrouter")
     return await httpCatalog(provider, key, endpoint, fetchFn);
   return null;

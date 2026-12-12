@@ -173,6 +173,7 @@ const PROVIDER_CONTEXT_WINDOWS: Readonly<Record<string, number>> = {
   openrouter: 131_072,
   codex: 272_000,
   antigravity: 1_000_000,
+  gigachat: 131_072,
   custom: 131_072,
 };
 

@@ -685,7 +685,9 @@ async function askTruth(run: TruthRun): Promise<void> {
       answer = (await call.callBySchema(ask)).cards;
     } catch (error) {
       if (!(error instanceof call.NightSchemaError)) throw error;
-      jobs.push(`${date}: ответ B не по форме, правда ждёт следующей ночи`);
+      jobs.push(error instanceof call.NightOutputError
+        ? `${date}: этап B, ${error.message}. Карточки ждут следующей ночи`
+        : `${date}: ответ B не по форме, правда ждёт следующей ночи`);
     }
     for (const card of batch)
       pass.b[card.card] = {
@@ -1313,7 +1315,9 @@ async function runDays(dates: readonly string[]) {
       if (!(error instanceof call.NightSchemaError)) throw error;
       code = 1;
       attemptDay(date, "no-report");
-      jobs.push(`${date}: ответ A не по форме после повтора: ${error.message}`);
+      jobs.push(error instanceof call.NightOutputError
+        ? `${date}: этап A, ${error.message}. День не обработан`
+        : `${date}: ответ A не по форме после повтора: ${error.message}`);
     }
   }
   return { done, code };

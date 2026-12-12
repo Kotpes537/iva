@@ -114,6 +114,10 @@ const PROVIDERS = {
     baseURL: "acp://antigravity",
     apiKey: undefined,
   },
+  gigachat: {
+    baseURL: "https://foundation-models.api.cloud.ru/v1",
+    apiKey: process.env.GIGACHAT_API_KEY,
+  },
   custom: {
     // Адрес целиком задаёт владелец, вместе с суффиксом вида /v1 — как у ollama
     // (https://ollama.com/v1). Хвостовой слэш срезаем: к адресу приклеивается /chat/completions.
@@ -254,6 +258,8 @@ function providerEndpoint(
       return { baseURL: "process://claude", apiKey: undefined };
     case "antigravity":
       return { baseURL: "process://antigravity", apiKey: undefined };
+    case "gigachat":
+      return { baseURL: PROVIDERS.gigachat.baseURL, apiKey: env.GIGACHAT_API_KEY };
     case "custom":
       return {
         baseURL: (env.CUSTOM_BASE_URL ?? "").trim().replace(/\/+$/, ""),
@@ -1144,6 +1150,9 @@ function makeBareTextModel(
       env,
     );
   const endpoint = providerEndpoint(targetProvider, env);
+  if (targetProvider === "gigachat" && model !== "GigaChat/GigaChat-4-708B-A41") {
+    throw new Error("The Cloud.ru provider only has GigaChat-4-708B-A41 enabled");
+  }
   if (targetProvider === "custom" && !endpoint.baseURL)
     throw new Error(
       "MODEL_PROVIDER=custom requires CUSTOM_BASE_URL (OpenAI-compatible base, e.g. https://api.example.com/v1) — run: iva config",

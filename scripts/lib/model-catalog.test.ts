@@ -85,10 +85,10 @@ test("both trees name the same vision variable and the same vision default", () 
       .visionModel,
     "chat",
   );
-  // null стоит ровно у трёх подписок — иначе «нет переменной» тихо расползлось бы по таблице.
+  // These providers do not expose a separate vision model setting.
   assert.deepEqual(
     MODEL_PROVIDER_NAMES.filter((name) => CATALOG[name].visionVar === null),
-    ["codex", "claude", "antigravity"],
+    ["codex", "claude", "antigravity", "gigachat"],
   );
 });
 
@@ -439,4 +439,15 @@ test("property: modelSummary returns a summary or the typed context-window error
     ),
     { numRuns: 500 },
   );
+});
+
+test("Cloud.ru lists only the supported GigaChat model", async () => {
+  const id = "GigaChat/GigaChat-4-708B-A41";
+  const models = await fetchModelOptions("gigachat", "mock", {
+    fetchFn: async (url) => {
+      assert.equal(String(url), "https://foundation-models.api.cloud.ru/v1/models");
+      return Response.json({ data: [{ id }, { id: "another-model" }] });
+    },
+  });
+  assert.deepEqual(models.map((m) => m.id), [id]);
 });

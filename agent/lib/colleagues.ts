@@ -77,6 +77,7 @@ export const COLLEAGUE_ROLE_SPECS: Readonly<
       openrouter: "anthropic/claude-opus-4.5",
       ollama: "deepseek-v4-pro",
       opencode: "deepseek-v4-pro",
+      gigachat: null,
       custom: null,
     },
   },
@@ -104,6 +105,7 @@ export const COLLEAGUE_ROLE_SPECS: Readonly<
       opencode: "deepseek-v4-pro",
       ollama: "deepseek-v4-pro",
       openrouter: "openai/gpt-5.1",
+      gigachat: null,
       custom: null,
     },
   },
@@ -133,6 +135,7 @@ export const COLLEAGUE_ROLE_SPECS: Readonly<
       ollama: "deepseek-v4-pro",
       opencode: "deepseek-v4-pro",
       codex: "gpt-5.5",
+      gigachat: null,
       custom: null,
     },
   },
@@ -161,6 +164,7 @@ export const COLLEAGUE_ROLE_SPECS: Readonly<
       opencode: "deepseek-v4-pro",
       codex: "gpt-5.5",
       openrouter: "openai/gpt-5.1",
+      gigachat: null,
       custom: null,
     },
   },
@@ -473,6 +477,8 @@ function providerConfiguredInEnv(
       return Boolean(env.OPENCODE_API_KEY?.trim());
     case "openrouter":
       return Boolean(env.OPENROUTER_API_KEY?.trim());
+    case "gigachat":
+      return Boolean(env.GIGACHAT_API_KEY?.trim());
     case "custom":
       return Boolean(env.CUSTOM_BASE_URL?.trim() && env.CUSTOM_MODEL?.trim());
     case "codex":

@@ -33,6 +33,7 @@ export const MODEL_PROVIDER_NAMES = [
   "claude",
   "antigravity",
   "openrouter",
+  "gigachat",
   "custom",
 ] as const;
 
@@ -156,6 +157,16 @@ export const MODEL_PROVIDERS = {
     // OpenRouter с поддержкой картинок. Переопределяется OPENROUTER_VISION_MODEL.
     visionModelVar: "OPENROUTER_VISION_MODEL",
     defaultVisionModel: "google/gemini-2.5-flash",
+  },
+  gigachat: {
+    modelVar: "GIGACHAT_MODEL",
+    defaultHelperModel: null,
+    defaultModel: "GigaChat/GigaChat-4-708B-A41",
+    compatibleReasoning: false,
+    replaysReasoning: false,
+    toolNameMax: TOOL_NAME_MAX,
+    visionModelVar: null,
+    defaultVisionModel: null,
   },
   custom: {
     // Свой OpenAI-совместимый эндпоинт (прокси, vLLM, LiteLLM, вендорская подписка). Адрес

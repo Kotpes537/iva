@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { setTimeout as pause } from "node:timers/promises";
-import { streamText } from "ai";
+import { Output, streamText } from "ai";
 import type { ZodType } from "zod";
 import { makeTextModel, providerConfig, providerName } from "#provider.ts";
 import { appendUsage, usageRecord } from "#lib/usage.ts";
@@ -24,6 +24,27 @@ import { parseJson } from "./night-input.ts";
 
 export class NightCeilingError extends Error {}
 export class NightSchemaError extends Error {}
+
+// Keep existing checkpoint and day/period recovery, without asking the model
+// to reformat a response that was blocked, truncated or never generated.
+export class NightOutputError extends NightSchemaError {
+  constructor(reason: string) {
+    super("GigaChat: " + reason);
+    this.name = "NightOutputError";
+  }
+}
+
+function checkGigaChatOutput(reason: string | undefined, text: string): void {
+  if (providerName !== "gigachat" || process.env.IVA_GIGACHAT_NIGHT_DIAGNOSTICS === "0") return;
+  if (reason === "content-filter" || reason === "content_filter")
+    throw new NightOutputError("ответ заблокирован фильтром (content_filter)");
+  if (reason === "length")
+    throw new NightOutputError("ответ обрезан по лимиту (length)");
+  if (reason === "error" || reason === "tool-calls")
+    throw new NightOutputError("неожиданное завершение генерации (" + reason + ")");
+  if (!text.trim())
+    throw new NightOutputError("пустой ответ (empty_output)");
+}
 class NightNetworkError extends Error {}
 export class NightTransientError extends NightNetworkError {}
 
@@ -220,6 +241,7 @@ async function oneCall<T>(call: SchemaCall<T>, hint: string): Promise<T> {
       system: SYSTEM,
       prompt,
       ...low,
+      ...(providerName === "gigachat" ? { output: Output.json() } : {}),
       // Ошибка идёт вызывающему коду через text/usage, без побочной печати промпта.
       onError: ({ error }) => {
         streamError = error;
@@ -229,7 +251,7 @@ async function oneCall<T>(call: SchemaCall<T>, hint: string): Promise<T> {
     call.signal.throwIfAborted();
     if (streamError !== undefined)
       throw new Error("model stream failed", { cause: streamError });
-    result = { text, usage };
+    result = { text, usage, reason: providerName === "gigachat" ? await response.finishReason : undefined };
   } catch (error) {
     ceiling.inputTokens += estimate;
     if (call.signal.aborted) throw error;
@@ -239,6 +261,7 @@ async function oneCall<T>(call: SchemaCall<T>, hint: string): Promise<T> {
   }
   modelSuccessAt = Date.now();
   recordUsage(result.usage, estimate);
+  checkGigaChatOutput(result.reason, result.text);
   const parsed = call.schema.safeParse(parseJson(result.text));
   if (!parsed.success)
     throw new Error(`ответ не по формату: ${parsed.error.message}`);
@@ -257,7 +280,7 @@ export async function callBySchema<T>(call: SchemaCall<T>): Promise<T> {
       const network =
         error instanceof NightCeilingError ||
         error instanceof NightNetworkError;
-      if (network || call.signal.aborted) throw error;
+      if (network || call.signal.aborted || error instanceof NightOutputError) throw error;
       hint = error instanceof Error ? error.message : String(error);
       if (attempt === 1) throw new NightSchemaError(hint);
     }

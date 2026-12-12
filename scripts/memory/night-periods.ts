@@ -12,6 +12,7 @@ import {
   withNightRetry,
   NightCeilingError,
   NightSchemaError,
+  NightOutputError,
 } from "./night-call.ts";
 
 // Неделя, месяц (календарный), год: один вызов на период, когда он кончился и готов
@@ -168,6 +169,8 @@ async function buildPeriod(
     );
   } catch (error) {
     if (!(error instanceof NightSchemaError)) throw error;
+    if (error instanceof NightOutputError)
+      console.error(`memory-night: ${period} ${id}: ${error.message}`);
     fallback = true;
     const text = (value: (typeof values)[number]) =>
       value.summary || `Нет данных за ${value.id}`;
