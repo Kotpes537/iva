@@ -105,6 +105,7 @@ export type MigrationContext = Record<string, unknown>;
 export type Migration = (context: MigrationContext) => void | Promise<void>;
 
 type FinishOptions = {
+  readonly reviewedLayer?: (dir: string, data: string, apply?: boolean) => void;
   readonly home: string;
   /** The staged version to build, prove and activate. */
   readonly name: string;
@@ -384,6 +385,7 @@ export async function runVersionUpdate(
  * ни дефолты, ни пути по-своему.
  */
 interface UpdateRun {
+  readonly reviewedLayer: FinishOptions["reviewedLayer"];
   readonly active: string | null;
   readonly adopt: () => void;
   readonly alertPlugins?: (failures: readonly PluginFailure[]) => Promise<void>;
@@ -460,6 +462,7 @@ async function openUpdate(options: FinishOptions): Promise<UpdateRun> {
   );
   return {
     active,
+    reviewedLayer: options.reviewedLayer,
     alertPlugins: options.alertPlugins,
     check:
       probe ??
@@ -593,6 +596,8 @@ async function buildTree(
     return;
   }
   if (store.liveFailed(name)) {
+    if (run.reviewedLayer)
+      throw new Error("Previously failed release; review required");
     // This code has been live once and the service died on it. The overlay is
     // the only part of the tree that is not upstream's, so it is the part that
     // comes out; without one there is nothing to drop and this is a rebuild.
@@ -607,6 +612,11 @@ async function buildTree(
     if (tree.custom === "stock") tree.stockNotice = deferredNotice();
     return;
   }
+  try {
+    run.reviewedLayer?.(dir, store.layout.data, true);
+  } catch (error) {
+    discardTree(dir, error);
+  }
   const built = await buildVersion({
     store,
     name,
@@ -614,6 +624,7 @@ async function buildTree(
     log,
     plugins,
     requirePlugins: run.requirePlugins,
+    reviewedLayer: run.reviewedLayer,
   }).catch((error: unknown) => discardTree(dir, error));
   tree.custom = built.custom;
   tree.stockNotice = built.stockNotice;
@@ -710,7 +721,9 @@ async function buildCandidate(
     return { tree };
   }
   await buildTree(run, tree, prepared);
-  const health = await repairTree(run, tree, prepared);
+  const health = run.reviewedLayer
+    ? await probeCandidate(run)
+    : await repairTree(run, tree, prepared);
   if (!health.ok) {
     // Garbage nothing points at - unless an earlier run finished it, and then
     // it is somebody's way back, which a failed probe never takes.
@@ -723,6 +736,15 @@ async function buildCandidate(
   }
   // The tree is final and it starts: the state of the plugins is settled against it,
   // so `plugins.json` can never claim a plugin whose code is not in what runs.
+  if (run.reviewedLayer) {
+    run.reviewedLayer(dir, store.layout.data);
+    if (
+      tree.custom === "stock" ||
+      tree.refusals.size ||
+      tree.mounted.length !== plugins.length
+    )
+      throw new Error("Refusing a degraded release");
+  }
   await settlePlugins(run, tree);
   await settleCustom(run, tree, true);
   // Proved and immutable. It remains a candidate until all old writers stop
@@ -1122,6 +1144,7 @@ async function buildVersion({
   log,
   plugins,
   requirePlugins,
+  reviewedLayer,
 }: {
   readonly store: Store;
   readonly name: string;
@@ -1129,6 +1152,7 @@ async function buildVersion({
   readonly log: Say;
   readonly plugins: readonly CodePlugin[];
   readonly requirePlugins: boolean;
+  readonly reviewedLayer: FinishOptions["reviewedLayer"];
 }): Promise<BuiltVersion> {
   const dir = join(store.layout.versions, name);
   const customDir = join(store.layout.data, "custom");
@@ -1138,6 +1162,10 @@ async function buildVersion({
     if (isInstructionSlotPath(path) && existsSync(join(dir, path)))
       throw instructionSlotCollision(path);
   }
+  if (reviewedLayer)
+    for (const path of files)
+      if (existsSync(join(dir, path)))
+        throw new Error("Custom file conflicts with release: " + path);
   await npmStep(dir, run, INSTALL, "dependency installation");
   for (const path of files) {
     // Confined to the version by `isAuthoredPath`: it rejects anything absolute,
@@ -1211,7 +1239,8 @@ async function buildVersion({
     // Not the plugins after all. Nothing is put back: what comes next rebuilds the
     // whole tree from the commit, or throws and takes the directory with it.
   }
-  if (files.length === 0) throw new Error(`build failed:\n${built.output}`);
+  if (reviewedLayer || files.length === 0)
+    throw new Error(`build failed:\n${built.output}`);
 
   // The user's own code must never keep the service down: rebuild the stock tree
   // in place and say so. The customization stays untouched in data/custom.

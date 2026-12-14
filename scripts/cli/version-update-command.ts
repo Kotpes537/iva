@@ -1,3 +1,4 @@
+import { checkReleaseTarget } from "../lib/release-layer.ts";
 import { spawnSync } from "node:child_process";
 import {
   existsSync,
@@ -246,6 +247,7 @@ function releaseUpdate(home: string) {
         (...args: string[]) => gitAt(home, args),
       );
       aim = await resolveTarget(repo, await installedCommit(home));
+      checkReleaseTarget(repo, aim.sha, join(home, "current"));
       return aim;
     },
     said: (outcome: UpdateOutcome | null, env: Record<string, string>) => {

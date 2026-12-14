@@ -1,3 +1,4 @@
+import { releaseLayer } from "./lib/release-layer.ts";
 import { controlFailure } from "./lib/systemd-control.ts";
 import { execFileSync } from "node:child_process";
 import {
@@ -1068,9 +1069,7 @@ export async function main(argv: readonly string[]): Promise<number> {
   const [home, name, ...flags] = argv;
   if (!home || !name) throw new Error("usage: update-finish <home> <version>");
   const verbose = flags.includes("--verbose");
-  // `iva plugin add|update|enable`: the plugin is what this build is for, so a plugin
-  // that will not build fails the build instead of being switched off (ADR-0009).
-  const requirePlugins = flags.includes("--require-plugins");
+  // Reviewed releases must never silently drop a plugin.
   const layout = layoutFor(home);
 
   // The same MODEL_PROVIDER check the CLI does before it starts an update — repeated here
@@ -1102,12 +1101,13 @@ export async function main(argv: readonly string[]): Promise<number> {
   let outcome: UpdateOutcome;
   try {
     outcome = await finishVersionUpdate({
+      reviewedLayer: releaseLayer,
       home,
       name,
       run: commandRunner(verbose),
       log,
       notify,
-      requirePlugins,
+      requirePlugins: true,
       alertPlugins: (failures) =>
         alertOwnerAboutPlugins(layout, failures, notify),
       alertCustom: (text) => alertOwnerAboutCustom(layout, text, notify),
