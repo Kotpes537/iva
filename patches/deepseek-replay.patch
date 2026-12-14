@@ -1,0 +1,22 @@
+--- a/agent/provider.ts
++++ b/agent/provider.ts
+@@ -1194,6 +1194,19 @@
+   if (providerName === "deepseek") return wrapLanguageModel({
+     model: createOpenAICompatible({
+       name: "iva-deepseek",
++      // SDK omits empty reasoning, including synthetic assistant checkpoints
++      // before a retained tool chain. Never reconstruct or log model data.
++      transformRequestBody: (body) => {
++        if (!Array.isArray(body.messages)) return body;
++        return {
++          ...body,
++          messages: body.messages.map((m) =>
++            m?.role === "assistant" && m.reasoning_content == null
++              ? { ...m, reasoning_content: "" }
++              : m,
++          ),
++        };
++      },
+       baseURL: providerConfig.baseURL,
+       apiKey: providerConfig.apiKey,
+       includeUsage: true,
